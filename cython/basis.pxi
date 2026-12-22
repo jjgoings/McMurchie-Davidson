@@ -1,7 +1,11 @@
 import numpy as np
 cimport numpy as np
 from libc.stdlib cimport malloc, free
-from scipy.special import factorial2 as fact2 
+from scipy.special import factorial2
+
+def fact2(n):
+    # newer SciPy returns 0 for (-1)!!, but the normalization needs (-1)!! = 1
+    return factorial2(n) if n > 0 else 1.0
 
 cdef class Basis:
     """ Cython extension class to define primitive Gaussian basis functions"""
@@ -26,7 +30,7 @@ cdef class Basis:
     property num_exps:
         def __get__(self):
             cdef long view = <long> self.num_exps
-            return long(view) 
+            return int(view) 
 
     property exps:
         def __get__(self):

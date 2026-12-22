@@ -1,5 +1,9 @@
 import numpy as np
-from scipy.special import factorial2 as fact2
+from scipy.special import factorial2
+
+def fact2(n):
+    # newer SciPy returns 0 for (-1)!!, but the normalization needs (-1)!! = 1
+    return factorial2(n) if n > 0 else 1.0
 from scipy.special import hyp1f1
 
 

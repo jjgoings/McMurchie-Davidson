@@ -42,7 +42,7 @@ def n_excitations(det1,det2,Nint):
     return exc
 
 def get_excitation(det1,det2,Nint):
-    exc = np.zeros((3,2),dtype=np.int)
+    exc = np.zeros((3,2),dtype=int)
     degree = n_excitations(det1,det2,Nint)
     if degree > 2:
         phase = 0
@@ -57,7 +57,7 @@ def get_excitation(det1,det2,Nint):
 
 
 def get_single_excitation(det1,det2,Nint):
-    exc = np.zeros((3,2),dtype=np.int)
+    exc = np.zeros((3,2),dtype=int)
     phase_dbl = [1,-1]
 
     ishift = -63
@@ -98,7 +98,7 @@ def get_single_excitation(det1,det2,Nint):
     return exc, phase
 
 def get_double_excitation(det1,det2,Nint):
-    exc = np.zeros((3,2),dtype=np.int)
+    exc = np.zeros((3,2),dtype=int)
     phase_dbl = [1,-1]
     nexc = 0
     nperm = 0
