@@ -30,10 +30,10 @@ pip install numpy scipy cython bitstring
 ```
 
 ### Testing
-You can test the install with `nosetests`. In the head directory, just do
+You can test the install with `pytest`. In the head directory, just do
 
 ```
-nosetests tests
+pytest tests/test*.py
 ```
 
 it should take a few seconds, but everything should pass.
