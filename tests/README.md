@@ -3,7 +3,7 @@
 ```
 test001.py : H2 STO-3G RHF energy and forces
 
-test002.py : WATER STO-3G RHF energy and dipole
+test002.py : WATER STO-3G RHF energy, dipole and forces
 
 test003.py : METHANE STO-3G RHF energy
 

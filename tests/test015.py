@@ -1,5 +1,5 @@
 import numpy as np
-from mmd.slater import * 
+from mmd.addons.slater import * 
 
 def test_simple_slater_condon():
     ''' phase tests for CISD on (3,6) space'''

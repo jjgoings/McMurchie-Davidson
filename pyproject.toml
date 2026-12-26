@@ -9,7 +9,7 @@ description = "A simple, readable Hartree-Fock code using McMurchie-Davidson int
 readme = "README.md"
 license = "BSD-3-Clause"
 requires-python = ">=3.10"
-dependencies = ["numpy", "scipy", "bitstring"]
+dependencies = ["numpy", "scipy"]
 
 [project.optional-dependencies]
 test = ["pytest"]

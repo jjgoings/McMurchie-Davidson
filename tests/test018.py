@@ -1,6 +1,6 @@
 import numpy as np
 from mmd.molecule import Molecule
-from mmd.postscf import PostSCF
+from mmd.addons.ci import CI
 
 def test_cisd():
 
@@ -18,7 +18,7 @@ def test_cisd():
     mol.RHF()
 
     # now do FCI
-    PostSCF(mol).CISD() 
+    CI(mol).CISD() 
     
     # G16 reference SCF energy
     assert np.allclose(-74.9420799245,mol.energy.real)

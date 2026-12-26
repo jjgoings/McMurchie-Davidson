@@ -103,9 +103,8 @@ The basis sets are in `mmd/basis`. You can use the usual names, like `cc-pvdz` o
 | how molecules and basis sets are read | `mmd/molecule.py` |
 | the integrals | `cython/onee.pyx` (one electron) and `cython/twoe.pyx` (two electron) |
 | the recursions, `E` and `R` | `cython/util.pxi` |
-| MP2, CIS, TDHF, CISD and FCI | `mmd/postscf.py` |
-| forces | `mmd/forces.py` and `cython/grad.pyx` |
-| real-time dynamics | `mmd/realtime.py` |
+| MP2, CIS and TDHF | `mmd/postscf.py` |
+| forces, real-time dynamics, CISD and FCI | `mmd/addons` (see below) |
 
 Changes to the `.py` files take effect the next time you run. **The files in `cython/`
 are compiled, so after changing one you need to run `pip install -e .` again.** If you
@@ -114,6 +113,28 @@ forget, MMD will stop and remind you.
 There is also a plain Python version of the integrals in `mmd/integrals/reference.py`.
 It's the easiest one to read, but it's only used by the tests. Changing it won't change
 your SCF.
+
+## Addons
+
+These are things I've explored using the Hartree-Fock code. They're in `mmd/addons`, and
+the rest of the code never uses them, so you can ignore that folder until you want it.
+Run `mol.RHF()` first, then:
+
+```python
+from mmd.addons.forces import forces
+from mmd.addons.ci import CI
+from mmd.addons.realtime import RealTime
+
+print(forces(mol))    # forces on the nuclei, in hartree/bohr
+
+CI(mol).FCI()         # full CI
+CI(mol).CISD()
+
+rt = RealTime(mol)    # real-time TDHF, see examples/real-time.py
+```
+
+If you want to add something of your own, this is a good place to put it. Each addon is an
+ordinary Python file that takes a molecule and does something with it.
 
 ## Examples
 

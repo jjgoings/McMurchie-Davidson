@@ -1,5 +1,5 @@
 from mmd.molecule import Molecule 
-from mmd.postscf import PostSCF
+from mmd.addons.ci import CI
 
 water = """
 0 1
@@ -15,4 +15,4 @@ mol = Molecule(geometry=water,basis='sto-3g')
 mol.RHF()
 
 # do the FCI 
-PostSCF(mol).FCI()
+CI(mol).FCI()
