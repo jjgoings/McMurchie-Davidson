@@ -1,13 +1,17 @@
-*.csv
+# compiled integrals and build files
 *.c
-build
 *.so
-*.pyc
-*.html
-*.npy
+*.pyd
+build
 dist
 *.egg-info
-coverage.xml
-.coverage
-tests/.coverage
+
+# Python
+*.pyc
+.venv
+.pytest_cache
+
+# output
+*.csv
+*.npy
 .DS_Store

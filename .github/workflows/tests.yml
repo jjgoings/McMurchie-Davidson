@@ -1,0 +1,39 @@
+name: tests
+
+# Runs on every pull request, and once a month to catch anything that
+# breaks when NumPy, SciPy or Cython change.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 12 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install -e ".[test,examples]"
+      - run: python sample-input.py
+      - run: pytest
+      - name: run the examples
+        shell: bash
+        env:
+          MPLBACKEND: Agg  # make the plots without opening a window
+        run: |
+          for example in examples/*.py; do
+            echo "=== $example"
+            python "$example"
+          done
