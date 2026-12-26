@@ -7,6 +7,10 @@ class SCF(object):
     """SCF methods and routines for molecule object"""
     def RHF(self,doPrint=True,DIIS=True,direct=False,conver=1e-8,acc2e=1e-12):
         """Routine to compute the RHF energy for a closed shell molecule"""
+        if self.nelec % 2 == 1 or self.multiplicity != 1:
+            raise ValueError("RHF is only for closed shell molecules, with every electron paired. "
+                             f"This one has {self.nelec} electrons and multiplicity {self.multiplicity}. "
+                             "Check the first line of your geometry (charge and multiplicity).")
         self.is_converged = False
         self.delta_energy = 1e20
         self.P_RMS        = 1e20
@@ -119,17 +123,24 @@ class SCF(object):
     
     def computeEnergy(self):
         """Routine to compute the SCF energy"""
-        self.el_energy = np.einsum('pq,qp',self.Core+self.F,self.P)
+        self.el_energy = np.einsum('pq,qp',self.Core+self.F,self.P).real
         self.energy    = self.el_energy + self.nuc_energy
     
     def computeDipole(self):
-        """Routine to compute the SCF electronic dipole moment"""
-        self.el_energy = np.einsum('pq,qp',self.Core+self.F,self.P)
+        """Routine to compute the SCF dipole moment, in Debye"""
         for i in range(3):
-            self.mu[i] = -2*np.trace(np.dot(self.P,self.M[i])) + sum([atom.charge*(atom.origin[i]-self.center_of_charge[i]) for atom in self.atoms])  
+            self.mu[i] = -2*np.trace(np.dot(self.P,self.M[i])).real + sum([atom.charge*(atom.origin[i]-self.center_of_charge[i]) for atom in self.atoms])  
         # to debye
         self.mu *= 2.541765
     
+    def check_converged(self):
+        """Stops if we don't have a finished SCF to build on"""
+        if not self.is_converged:
+            raise RuntimeError("You need a converged SCF first. Run mol.RHF() before this.")
+        if self.direct:
+            raise RuntimeError("This needs the two electron integrals, and a direct SCF doesn't "
+                               "keep them. Run mol.RHF() without direct=True first.")
+
     def adj(self,x):
         """Returns Hermitian adjoint of a matrix"""
         assert x.shape[0] == x.shape[1]

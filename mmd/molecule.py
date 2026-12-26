@@ -1,4 +1,3 @@
-import sys
 import os
 import numpy as np
 from mmd.integrals.onee import S,T,Mu,V,RxDel
@@ -11,7 +10,8 @@ import itertools
 
 class Atom(object):
     """Class for an atom"""
-    def __init__(self,charge,mass,origin=np.zeros(3)):
+    def __init__(self,symbol,charge,mass,origin=np.zeros(3)):
+        self.symbol = symbol
         self.charge = charge
         self.origin = origin
         self.mass   = mass
@@ -34,13 +34,14 @@ class Molecule(SCF,Forces):
         self.nelec = sum([atom.charge for atom in atomlist]) - charge 
         self.nocc  = self.nelec//2
         self.is_built = False
+        self.is_converged = False
         self.geometry_input = geometry
         
         # Read in basis set data
-        cur_dir = os.path.dirname(__file__)
-        basis_path = 'basis/'+str(basis).lower()+'.gbs'
-        basis_file = os.path.join(cur_dir, basis_path)
-        self.basis_data = self.getBasis(basis_file)
+        self.basis_data = self.getBasis(self.find_basis_file(basis))
+        for atom in self.atoms:
+            if atom.charge not in self.basis_data:
+                raise ValueError(f"The {basis} basis set doesn't include {atom.symbol}.")
         self.formBasis()
 
     @property
@@ -111,7 +112,9 @@ class Molecule(SCF,Forces):
             'F' : [(3,0,0),(2,1,0),(2,0,1),(1,2,0),(1,1,1),(1,0,2),
                    (0,3,0),(0,2,1),(0,1,2), (0,0,3)]
             }
-        return shells[str(momentum)]
+        if momentum not in shells:
+            raise ValueError(f"This basis set has {momentum} functions. MMD only goes up to F.")
+        return shells[momentum]
         
     def sym2num(self,sym):
         """Routine that converts atomic symbol to atomic number"""
@@ -129,7 +132,21 @@ class Molecule(SCF,Forces):
             "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb", "Lu",
             "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg",
             "Tl","Pb","Bi","Po","At","Rn"]
-        return symbol.index(str(sym))
+        if sym not in symbol:
+            raise ValueError(f"There is no element with the symbol '{sym}'.")
+        return symbol.index(sym)
+
+    def find_basis_file(self,basis):
+        """Routine to find the file for a basis set. File names can't have a '*',
+           so 6-31G* is in 6-31gs.gbs, and 6-31++G** is in 6-31ppgss.gbs
+        """
+        folder = os.path.join(os.path.dirname(__file__),'basis')
+        name = basis.lower().replace('*','s').replace('+','p')
+        available = sorted([f[:-4] for f in os.listdir(folder) if f.endswith('.gbs')])
+        if name not in available:
+            raise ValueError(f"There is no basis set called '{basis}'. "
+                             f"The ones you can use are: {', '.join(available)}")
+        return os.path.join(folder,name + '.gbs')
 
     def getBasis(self,filename):
         """Routine to read the basis set files (EMSL Gaussian 94 standard)
@@ -204,20 +221,25 @@ class Molecule(SCF,Forces):
         masses = [0.0,1.008,4.003,6.941,9.012,10.812,12.011,14.007,15.999,
                   18.998,20.180,22.990,24.305,26.982,28.086,30.974,32.066,
                   35.453,39.948]
-        f = geometry.split('\n')
         # remove any empty lines
-        f = filter(None,f) 
+        f = [line for line in geometry.split('\n') if line.strip()]
         # First line is charge and multiplicity
         atomlist = []
         for line_number,line in enumerate(f):
             if line_number == 0:
-                assert len(line.split()) == 2
+                if len(line.split()) != 2:
+                    raise ValueError("The first line of the geometry should be the charge and "
+                                     f"multiplicity, like '0 1'. Instead it is '{line.strip()}'.")
                 charge = int(line.split()[0])
                 multiplicity = int(line.split()[1])
             else: 
-                if len(line.split()) == 0: break
-                assert len(line.split()) == 4
-                sym = self.sym2num(str(line.split()[0]))
+                if len(line.split()) != 4:
+                    raise ValueError("Each atom should be a symbol and three coordinates, like "
+                                     f"'H 0.0 0.0 0.74'. Instead I found '{line.strip()}'.")
+                symbol = line.split()[0].capitalize()
+                sym = self.sym2num(symbol)
+                if sym >= len(masses):
+                    raise ValueError(f"MMD only goes up to argon, so it can't do {symbol}.")
                 mass = masses[sym]
                 # Convert Angstrom to Bohr (au)
                 x   = float(line.split()[1])/0.52917721092
@@ -225,7 +247,7 @@ class Molecule(SCF,Forces):
                 z   = float(line.split()[3])/0.52917721092
                 # Convert amu to atomic units
                 mass *= 1822.8885
-                atom = Atom(charge=sym,mass=mass,
+                atom = Atom(symbol=symbol,charge=sym,mass=mass,
                             origin=np.asarray([x,y,z]))
                 atomlist.append(atom)
     
@@ -240,7 +262,7 @@ class Molecule(SCF,Forces):
         self.T = np.zeros((N,N)) 
         # dipole integrals
         self.M = np.zeros((3,N,N)) 
-        self.mu = np.zeros(3,dtype='complex') 
+        self.mu = np.zeros(3) 
  
         # angular momentum
         self.L = np.zeros((3,N,N)) 
@@ -294,7 +316,7 @@ class Molecule(SCF,Forces):
     def save_integrals(self,folder=None):
         """Routine to save integrals for SCF in Crawford group format"""
         if folder is None:
-            sys.exit('Please provide a folder to save the integrals.')
+            raise ValueError('Please provide a folder to save the integrals.')
         else:
             if not self.is_built:
                 self.build()

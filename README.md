@@ -87,12 +87,13 @@ you the overlap matrix:
 | `mol.F`, `mol.P` | Fock and density matrices |
 | `mol.C`, `mol.MO` | orbital coefficients and energies |
 | `mol.energy` | total energy, in hartree |
+| `mol.mu` | dipole moment, in Debye |
 
 The density matrix is for one spin, so its trace with the overlap is half the number of
 electrons.
 
-The basis sets are in `mmd/basis`. The name to use is the file name without `.gbs`, for
-example `6-31gs` for 6-31G* and `6-31ppgss` for 6-31++G**.
+The basis sets are in `mmd/basis`. You can use the usual names, like `cc-pvdz` or
+`6-31g*`.
 
 ## Changing the code
 
@@ -107,7 +108,8 @@ example `6-31gs` for 6-31G* and `6-31ppgss` for 6-31++G**.
 | real-time dynamics | `mmd/realtime.py` |
 
 Changes to the `.py` files take effect the next time you run. **The files in `cython/`
-are compiled, so after changing one you need to run `pip install -e .` again.**
+are compiled, so after changing one you need to run `pip install -e .` again.** If you
+forget, MMD will stop and remind you.
 
 There is also a plain Python version of the integrals in `mmd/integrals/reference.py`.
 It's the easiest one to read, but it's only used by the tests. Changing it won't change

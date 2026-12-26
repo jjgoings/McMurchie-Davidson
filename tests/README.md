@@ -48,4 +48,6 @@ test022.py : Test spin-adapted FCI against full FCI
 test023.py : Test CIS oscillator strengths from determinants
 
 test024.py : H2 3-21G real-time spectrum peaks at the TDHF excitation energy
+
+test025.py : Test that common mistakes in the input give an error
 ```
