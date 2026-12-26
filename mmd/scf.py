@@ -1,5 +1,3 @@
-from __future__ import division
-from __future__ import print_function
 import numpy as np
 import scipy
 from numpy.linalg import multi_dot as dot

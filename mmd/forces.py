@@ -1,5 +1,3 @@
-from __future__ import division
-from __future__ import print_function
 import numpy as np
 from mmd.integrals.grad import Sx, Tx, VxA, VxB, ERIx
 
