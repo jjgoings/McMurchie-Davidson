@@ -1,71 +1,64 @@
-[![Build Status](https://travis-ci.com/jjgoings/McMurchie-Davidson.svg?branch=master)](https://travis-ci.com/jjgoings/McMurchie-Davidson) 
-[![codecov](https://codecov.io/gh/jjgoings/McMurchie-Davidson/branch/master/graph/badge.svg)](https://codecov.io/gh/jjgoings/McMurchie-Davidson)
-[![Total alerts](https://img.shields.io/lgtm/alerts/g/jjgoings/McMurchie-Davidson.svg?logo=lgtm&logoWidth=18)](https://lgtm.com/projects/g/jjgoings/McMurchie-Davidson/alerts/)
-[![Language grade: Python](https://img.shields.io/lgtm/grade/python/g/jjgoings/McMurchie-Davidson.svg?logo=lgtm&logoWidth=18)](https://lgtm.com/projects/g/jjgoings/McMurchie-Davidson/context:python)
-
 # McMurchie-Davidson
 
-This contains some simple routines to compute one and two electron integrals 
-necessary for Hartree Fock calculations using the McMurchie-Davidson algorithm.
-The Hartree-Fock code can only  handle closed shell molecules at the moment. 
-It's not fast (though getting faster with Cython interface), but should be 
-somewhat readable. 
+This contains some simple routines to compute the one and two electron integrals
+necessary for Hartree-Fock calculations using the McMurchie-Davidson algorithm.
+The Hartree-Fock code can only handle closed shell molecules. It's not fast, but
+it should be readable.
 
-I'm slowly porting the integrals over to Cython and reoptimizing. I'm also 
-thinking about reorganizing so as to make it easy to add functionality in the 
-future.
+The integrals follow [this write-up](https://joshuagoings.com/2017/04/28/integrals/),
+which goes through the equations and the code side by side.
+
+This is educational code and is lightly maintained.
 
 ## Installation
-Installation should be simple. For a local install, just
+
+You'll need Python 3.10 or newer and a C compiler. On a Mac, `xcode-select --install`
+gets you the compiler. On Windows, install the
+[Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)
+and pick "Desktop development with C++".
 
 ```
-python setup.py build_ext --inplace install --user
+git clone https://github.com/jjgoings/McMurchie-Davidson.git
+cd McMurchie-Davidson
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e .
 ```
 
-### Dependencies
-You'll need `numpy`, `scipy`, and `cython` (for the integrals). Some post-SCF functionality requires `bitstring`, in order to handle the bitstring/integer representations for Slater determinants and to allow for the evaluation of Slater-Condon rules between arbitrary determinants. The install script should yell at you if you don't have the requisite dependencies. You can install them all at once if you have `pip`:
+The last step takes about a minute, since it has to compile the integrals. The
+two lines before it keep everything in this folder, separate from the rest of your
+Python. In a new terminal, run the `source` line again before using the code. (On Windows,
+use `python` instead of `python3`, and `.venv\Scripts\activate` instead of the `source`
+line.)
 
-```
-pip install numpy scipy cython bitstring
-```
-
-### Testing
-You can test the install with `pytest`. In the head directory, just do
-
-```
-pytest tests/test*.py
-```
-
-it should take a few seconds, but everything should pass.
-
-## Running
-Once you've installed, you can try running the input script `sample-input.py`:
+To check that it worked, run
 
 ```
 python sample-input.py
 ```
 
-which should do an SCF on water with an STO-3G basis and dump out to your terminal:
+which does Hartree-Fock and MP2 on water in an STO-3G basis. You should get
 
 ```
-E(SCF)    =  -74.942079928060 in 10 iterations
+E(SCF)    =  -74.942079897877 in 9 iterations
   Convergence:
-    FPS-SPF  =  3.377372360032819e-13
-    RMS(P)   =  2.35e-12
-    dE(SCF)  =  -9.95e-10
-  Dipole X =  0.00000000
-  Dipole Y =  1.53400931
-  Dipole Z =  -0.00000000
-E(MP2) =  -74.99122956422062
+    FPS-SPF  =  9.123061726189403e-11
+    RMS(P)   =  5.00e-10
+    dE(SCF)  =  1.57e-07
+  Dipole X =  -0.00000000
+  Dipole Y =  1.53400920
+  Dipole Z =  0.00000000
+E(MP2) =  -74.9912295426391
 ```
 
-## Input file specification
+(The last few digits may differ a little on your computer.)
 
-The input is fairly straightforward. Here is a minimal example using water.
+## Running your own molecule
 
-```
-from mmd.molecule import *
-from mmd.scf import *
+Save this as `water.py` and run it with `python water.py`:
+
+```python
+from mmd.molecule import Molecule
 
 water = """
 0 1
@@ -74,52 +67,71 @@ H    0.866811829    0.601435779    0.000000
 H   -0.866811829    0.601435779    0.000000
 """
 
-# init molecule and build integrals
+# init molecule
 mol = Molecule(geometry=water,basis='sto-3g')
 
-# do the SCF
+# build the integrals and do the SCF
 mol.RHF()
 ```
 
-The first lines import the `molecule` and `scf` modules, which we need to specify our molecule and the SCF routines. The molecular geometry follows afterward and is specified by the stuff in triple quotes. The first line is charge and multiplicity, followed by each atom and its Cartesian coordinates (in Angstrom).
+The first line of the geometry is the charge and multiplicity. Each line after that
+is an atom and its Cartesian coordinates in Angstrom.
 
-```
-water = """
-0 1
-O    0.000000      -0.075791844    0.000000
-H    0.866811829    0.601435779    0.000000
-H   -0.866811829    0.601435779    0.000000
-"""
-```
+After the SCF you can look at anything you'd like. For example, `print(mol.S)` gives
+you the overlap matrix:
 
-Then we generate create the molecule (`Molecule` object) and build the integrals, and finish by running the SCF.
+| | |
+|---|---|
+| `mol.S`, `mol.T`, `mol.V` | overlap, kinetic, and nuclear attraction matrices |
+| `mol.TwoE` | two electron integrals, `mol.TwoE[p,q,r,s]` is (pq\|rs) |
+| `mol.F`, `mol.P` | Fock and density matrices |
+| `mol.C`, `mol.MO` | orbital coefficients and energies |
+| `mol.energy` | total energy, in hartree |
 
-At any point you can inspect the molecule. For example, you can dump out the (full) integral arrays:
+The density matrix is for one spin, so its trace with the overlap is half the number of
+electrons.
 
-```
-print(mol.S)
-```
+The basis sets are in `mmd/basis`. The name to use is the file name without `.gbs`, for
+example `6-31gs` for 6-31G* and `6-31ppgss` for 6-31++G**.
 
-which dumps out the overlap matrix:
+## Changing the code
 
-```
-[[ 1.     0.237  0.     0.     0.     0.038  0.038]
- [ 0.237  1.     0.     0.     0.     0.386  0.386]
- [ 0.     0.     1.     0.     0.     0.268 -0.268]
- [ 0.     0.     0.     1.     0.     0.21   0.21 ]
- [ 0.     0.     0.     0.     1.     0.     0.   ]
- [ 0.038  0.386  0.268  0.21   0.     1.     0.182]
- [ 0.038  0.386 -0.268  0.21   0.     0.182  1.   ]]
-```
+| If you want to change... | look in |
+|---|---|
+| the SCF | `mmd/scf.py` |
+| how molecules and basis sets are read | `mmd/molecule.py` |
+| the integrals | `cython/onee.pyx` (one electron) and `cython/twoe.pyx` (two electron) |
+| the recursions, `E` and `R` | `cython/util.pxi` |
+| MP2, CIS, TDHF, CISD and FCI | `mmd/postscf.py` |
+| forces | `mmd/forces.py` and `cython/grad.pyx` |
+| real-time dynamics | `mmd/realtime.py` |
 
-There is also some limited post-SCF functionality, hopefully more useful as a 
-template for adding later post-SCF methods.
+Changes to the `.py` files take effect the next time you run. **The files in `cython/`
+are compiled, so after changing one you need to run `pip install -e .` again.**
 
-```
-# do MP2
-mp2 = PostSCF(mol)
-mp2.MP2()
-```
+There is also a plain Python version of the integrals in `mmd/integrals/reference.py`.
+It's the easiest one to read, but it's only used by the tests. Changing it won't change
+your SCF.
 
 ## Examples
-In the `examples` folder you can find some different scripts for setting up more complex jobs. For example, there is a simple script that does Born-Oppenheimer molecular dynamics on minimal basis hydrogen, aptly titled `bomd.py`. There are some real-time electronic dynamics in `real-time.py`. It's a good idea to check out the `tests` folder. In particular, `tests/README.md` contains an index to the different tests used, which gives some insight into the current functionality. 
+
+The `examples` folder has scripts for CIS and TDHF, full CI, real-time electronic
+dynamics, and Born-Oppenheimer molecular dynamics on hydrogen. Some of them make plots,
+which need a couple more packages:
+
+```
+pip install -e ".[examples]"
+```
+
+The `huckel` folder has a separate program for simple Hückel calculations, with its own
+README.
+
+## Tests
+
+```
+pip install -e ".[test]"
+pytest
+```
+
+It should take less than a minute, and everything should pass. There is an index of the
+tests in `tests/README.md`.
