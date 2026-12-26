@@ -1,3 +1,9 @@
+"""The integrals in plain Python, written to be read next to the equations in
+https://joshuagoings.com/2017/04/28/integrals/
+
+The SCF does NOT use this file. It uses the Cython versions in the cython folder,
+and the tests check that the two agree. Changing something here won't change your SCF.
+"""
 import numpy as np
 from scipy.special import factorial2
 
