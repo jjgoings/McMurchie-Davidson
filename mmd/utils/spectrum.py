@@ -1,5 +1,5 @@
-from __future__ import division
 import numpy as np
+from scipy.linalg import toeplitz, solve_toeplitz
 
 """Contains some routines to do the (Pade approximant) Fourier transform
    as well as some peak-finding routines, useful for post processing a
@@ -36,17 +36,12 @@ def pade(time,dipole):
     d = -dipole[N+1:2*N]
 
     try:
-        from scipy.linalg import toeplitz, solve_toeplitz
-    except ImportError:
-        print("You'll need SciPy version >= 0.17.0")
-
-    try:
         # Instead, form G = (c,r) as toeplitz
         #c = dipole[N:2*N-1]
         #r = np.hstack((dipole[1],dipole[N-1:1:-1]))
         b = solve_toeplitz((dipole[N:2*N-1],\
             np.hstack((dipole[1],dipole[N-1:1:-1]))),d,check_finite=False)
-    except np.linalg.linalg.LinAlgError:  
+    except np.linalg.LinAlgError:
         # OLD CODE: sometimes more stable
         # G[k,m] = dipole[N - m + k] for m,k in range(1,N)
         G = dipole[N + np.arange(1,N)[:,None] - np.arange(1,N)]
@@ -88,11 +83,6 @@ def peaks(spectra,frequency,number=3,thresh=0.01):
         if number > len(kdx):
             number = len(kdx)
         print("First "+str(number)+" peaks (eV) found: ")
-        for i in xrange(number):
+        for i in range(number):
             print("{0:.4f}".format(frequency[kdx][i]*27.2114),
                   "{0:.4f}".format(spectra[kdx][i]))
-
-            
-
-            
-

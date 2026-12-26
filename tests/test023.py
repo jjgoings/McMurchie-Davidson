@@ -83,5 +83,3 @@ def test_cis_bitstring():
     PostSCF(mol).CIS(bitstring=True)
 
     assert np.allclose(osc_strength, mol.cis_oscil)
-
-test_cis_bitstring()

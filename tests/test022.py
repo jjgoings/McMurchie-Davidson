@@ -45,7 +45,3 @@ def test_spin_adapted_fci():
     PostSCF(mol).FCI(spin_adapt=True)
 
     assert np.isclose(e_fci, mol.efci)
-
-
-test_spin_adapted_fci()
-   
