@@ -42,7 +42,11 @@ class SCF(object):
             if not DIIS or step == 0:
                 self.orthoFock()
 
-            E,self.CO   = scipy.linalg.eigh(self.FO)
+            # Without a field the Fock matrix is real, even though we store it as
+            # complex. Ask for real orbitals, since a complex mix of degenerate
+            # orbitals gives the wrong answer in MP2 and the rest of PostSCF.
+            E,CO = scipy.linalg.eigh(self.FO.real)
+            self.CO = CO.astype('complex')
 
             C      = np.dot(self.X,self.CO)
             self.C      = np.dot(self.X,self.CO)
