@@ -77,10 +77,10 @@ mol.RHF()
 The first line of the geometry is the charge and multiplicity. Each line after that
 is an atom and its Cartesian coordinates in Angstrom.
 
-After the SCF you can look at anything you'd like. For example, `print(mol.S)` gives
-you the overlap matrix:
+After the SCF you can look at anything you'd like. For example, `print(mol.S)` prints the
+overlap matrix. These are the main ones:
 
-| | |
+| Name | What it is |
 |---|---|
 | `mol.S`, `mol.T`, `mol.V` | overlap, kinetic, and nuclear attraction matrices |
 | `mol.TwoE` | two electron integrals, `mol.TwoE[p,q,r,s]` is (pq\|rs) |
