@@ -6,8 +6,7 @@ class Forces(object):
     def forces(self):
         """Compute the nuclear forces"""
 
-        if not self.is_converged:
-            self.exit('Need to converge SCF before computing gradient')
+        self.check_converged()
 
         # get the 3N forces on the molecule
         for atom in self.atoms:

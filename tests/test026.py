@@ -31,7 +31,7 @@ def test_magnetic_field():
 
     # flipping the field shouldn't change the energy, and doubling a weak
     # field should give four times the response
-    assert np.isclose(energy[0.05],energy[-0.05],atol=1e-10)
+    assert np.isclose(energy[0.05],energy[-0.05],rtol=0,atol=1e-10)
     small = energy[0.05] - energy[0.0]
     large = energy[0.1] - energy[0.0]
     assert np.isclose(large/small,4.0,atol=0.01)

@@ -1,6 +1,5 @@
 import numpy as np
 import scipy
-import sys
 from itertools import product, combinations
 from bitstring import BitArray
 from mmd.slater import common_index, get_excitation
@@ -12,8 +11,7 @@ class PostSCF(object):
     """Class for post-scf routines"""
     def __init__(self,mol):
         self.mol = mol
-        if not self.mol.is_converged:
-            sys.exit("SCF not converged, skipping Post-SCF")
+        self.mol.check_converged()
         self.ao2mo()
 
     def ao2mo(self):
@@ -177,14 +175,14 @@ class PostSCF(object):
         num_dets = len(det_list) 
         
         if num_dets > 5000:
-            print("Number determinants: ", num_dets)
-            sys.exit("CI too expensive. Quitting.")
+            raise ValueError(f"CISD would need {num_dets} determinants, and MMD stops at 5000. "
+                             "Try a smaller molecule or basis set.")
 
         H = self.build_full_hamiltonian(det_list)
 
         print("Diagonalizing Hamiltonian...")
-        #E,C = scipy.linalg.eigh(H)
-        E,C = davidson(H,3)
+        # (this is quick compared to building H, and it can't miss the ground state)
+        E,C = scipy.linalg.eigh(H)
         self.mol.ecisd = E[0] + self.mol.nuc_energy
         
         print("\nConfiguration Interaction Singles and Doubles")
@@ -226,8 +224,8 @@ class PostSCF(object):
                 
         #check if problem too big
         if len(det_list) > 5000:
-            print("Number determinants: ", len(det_list))
-            sys.exit("FCI too expensive. Quitting.")
+            raise ValueError(f"FCI would need {len(det_list)} determinants, and MMD stops at 5000. "
+                             "Try a smaller molecule or basis set.")
 
         H = self.build_full_hamiltonian(det_list)
 
@@ -257,8 +255,8 @@ class PostSCF(object):
         vir = slice(nOcc,self.mol.norb)
  
         if nOV > 5000:
-            print("Number determinants: ",nOV)
-            sys.exit("CIS too expensive. Quitting.")
+            raise ValueError(f"CIS would need {nOV} determinants, and MMD stops at 5000. "
+                             "Try a smaller molecule or basis set.")
 
         A  = np.einsum('ab,ij->iajb',np.diag(np.diag(self.mol.fs)[vir]),np.diag(np.ones(nOcc))) # + e_a
         A -= np.einsum('ij,ab->iajb',np.diag(np.diag(self.mol.fs)[occ]),np.diag(np.ones(nVir))) # - e_i

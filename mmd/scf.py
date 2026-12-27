@@ -7,6 +7,10 @@ class SCF(object):
     """SCF methods and routines for molecule object"""
     def RHF(self,doPrint=True,DIIS=True,direct=False,conver=1e-8,acc2e=1e-12):
         """Routine to compute the RHF energy for a closed shell molecule"""
+        if self.nelec % 2 == 1 or self.multiplicity != 1:
+            raise ValueError("RHF is only for closed shell molecules, with every electron paired. "
+                             f"This one has {self.nelec} electrons and multiplicity {self.multiplicity}. "
+                             "Check the first line of your geometry (charge and multiplicity).")
         self.is_converged = False
         self.delta_energy = 1e20
         self.P_RMS        = 1e20
@@ -59,8 +63,10 @@ class SCF(object):
             FPS = np.dot(self.F,np.dot(self.P,self.S))
             SPF = self.adj(FPS)
             error = np.linalg.norm(FPS - SPF)
-            if np.abs(self.P_RMS) < conver or step == (self.maxiter - 1):
-                if step == (self.maxiter - 1):
+            # we're done when the density stops changing AND it commutes with F
+            converged = self.P_RMS < conver and error < 100*conver
+            if converged or step == (self.maxiter - 1):
+                if not converged:
                     print("NOT CONVERGED")
                 else:
                     self.is_converged = True
@@ -118,17 +124,24 @@ class SCF(object):
     
     def computeEnergy(self):
         """Routine to compute the SCF energy"""
-        self.el_energy = np.einsum('pq,qp',self.Core+self.F,self.P)
+        self.el_energy = np.real_if_close(np.einsum('pq,qp',self.Core+self.F,self.P))
         self.energy    = self.el_energy + self.nuc_energy
     
     def computeDipole(self):
-        """Routine to compute the SCF electronic dipole moment"""
-        self.el_energy = np.einsum('pq,qp',self.Core+self.F,self.P)
+        """Routine to compute the SCF dipole moment, in Debye"""
         for i in range(3):
-            self.mu[i] = -2*np.trace(np.dot(self.P,self.M[i])) + sum([atom.charge*(atom.origin[i]-self.center_of_charge[i]) for atom in self.atoms])  
+            self.mu[i] = -2*np.trace(np.dot(self.P,self.M[i])).real + sum([atom.charge*(atom.origin[i]-self.center_of_charge[i]) for atom in self.atoms])  
         # to debye
         self.mu *= 2.541765
     
+    def check_converged(self):
+        """Stops if we don't have a finished SCF to build on"""
+        if not self.is_converged:
+            raise RuntimeError("You need a converged SCF first. Run mol.RHF() and check that it converged.")
+        if self.direct:
+            raise RuntimeError("This needs the two electron integrals, and a direct SCF doesn't "
+                               "keep them. Run mol.RHF() without direct=True first.")
+
     def adj(self,x):
         """Returns Hermitian adjoint of a matrix"""
         assert x.shape[0] == x.shape[1]
@@ -166,9 +179,17 @@ class SCF(object):
                 B[i,j] = B[j,i] = \
                     np.real(np.trace(np.dot(self.adj(self.errorSet[i]),
                                                      self.errorSet[j])))
+        # scale the errors so the small ones aren't lost next to the -1's. This doesn't
+        # change the weights.
+        largest = B[:-1,:-1].max()
+        if largest > 0:
+            B[:-1,:-1] /= largest
+
         residual = np.zeros(numFock + 1)
         residual[-1] = -1.0
-        weights = np.linalg.solve(B,residual)
+        # In a small basis the errors aren't all independent, and B is singular. Least
+        # squares still gives good weights, where a linear solve would give nonsense.
+        weights = np.linalg.lstsq(B,residual,rcond=None)[0]
 
         # weights is 1 x numFock + 1, but first numFock values
         # should sum to one if we are doing DIIS correctly
