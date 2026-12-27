@@ -90,7 +90,8 @@ you the overlap matrix:
 | `mol.mu` | dipole moment, in Debye |
 
 The density matrix is for one spin, so its trace with the overlap is half the number of
-electrons.
+electrons. `mol.F` and `mol.P` print as complex numbers because the real-time code needs
+them that way, but for an ordinary SCF the imaginary part is zero.
 
 The basis sets are in `mmd/basis`. You can use the usual names, like `cc-pvdz` or
 `6-31g*`.
@@ -111,6 +112,15 @@ Changes to the `.py` files take effect the next time you run. **The files in `cy
 are compiled, so after changing one you need to run `pip install -e .` again.** If you
 forget, MMD will stop and remind you.
 
+For example, `self.Core` in `mmd/molecule.py` is the core Hamiltonian, `self.T + self.V`. To
+put the molecule in an electric field along y, change that line to
+
+```python
+self.Core = self.T + self.V + 0.01*self.M[1]
+```
+
+and the SCF will use it.
+
 There is also a plain Python version of the integrals in `mmd/integrals/reference.py`.
 It's the easiest one to read, but it's only used by the tests. Changing it won't change
 your SCF.
@@ -126,7 +136,7 @@ pip install -e ".[examples]"
 ```
 
 The `huckel` folder has a separate program for simple Hückel calculations, with its own
-README.
+README. It also needs `pip install networkx matplotlib`.
 
 ## Tests
 

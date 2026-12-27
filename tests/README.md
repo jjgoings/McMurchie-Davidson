@@ -50,4 +50,6 @@ test023.py : Test CIS oscillator strengths from determinants
 test024.py : H2 3-21G real-time spectrum peaks at the TDHF excitation energy
 
 test025.py : Test that common mistakes in the input give an error
+
+test026.py : WATER STO-3G in a magnetic field, which makes the Fock matrix complex
 ```
