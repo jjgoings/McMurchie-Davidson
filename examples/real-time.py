@@ -55,7 +55,7 @@ try:
     freq, spectra = genSpectra(rt.time,m2,np.asarray(rt.shape)*rt.field)
     plt.plot(27.2114*freq,spectra)
     plt.xlabel('Energy / eV')
-    plt.ylabel('$\sigma(\omega)$ / arb. units')
+    plt.ylabel(r'$\sigma(\omega)$ / arb. units')
     plt.show()
 
 except ImportError:

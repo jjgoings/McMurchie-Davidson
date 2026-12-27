@@ -1,5 +1,3 @@
-from __future__ import division
-from __future__ import print_function
 import numpy as np
 import scipy
 import sys
@@ -21,8 +19,11 @@ class PostSCF(object):
     def ao2mo(self):
         """Routine to convert AO integrals to MO integrals"""
         
-        #2-electron integrals to molecular basis
         C = self.mol.C
+        if np.iscomplexobj(C):
+            raise ValueError("MP2 and the other methods here assume real orbitals, but these are complex.")
+
+        #2-electron integrals to molecular basis
         self.mol.single_bar = np.einsum('pQRS,pP->PQRS', np.einsum('pqRS,qQ->pQRS', np.einsum('pqrS,rR->pqRS', np.einsum('pqrs,sS->pqrS',  
                                          self.mol.TwoE, C, optimize=True), C, optimize=True), C, optimize=True), C, optimize=True)
 

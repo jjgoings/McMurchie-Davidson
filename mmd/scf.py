@@ -1,5 +1,3 @@
-from __future__ import division
-from __future__ import print_function
 import numpy as np
 import scipy
 from numpy.linalg import multi_dot as dot
@@ -44,12 +42,15 @@ class SCF(object):
             if not DIIS or step == 0:
                 self.orthoFock()
 
-            E,self.CO   = scipy.linalg.eigh(self.FO)
+            # We store F as complex for the real-time code, but it's real unless you've
+            # added something complex to it. If it's real, make sure the orbitals are
+            # too, since degenerate orbitals can otherwise come out as complex mixtures.
+            E,self.CO   = scipy.linalg.eigh(np.real_if_close(self.FO))
 
             C      = np.dot(self.X,self.CO)
             self.C      = np.dot(self.X,self.CO)
             self.MO     = E
-            self.P = np.dot(C[:,:self.nocc],np.conjugate(C[:,:self.nocc]).T)
+            self.P = np.dot(C[:,:self.nocc],np.conjugate(C[:,:self.nocc]).T).astype('complex')
             self.computeEnergy()
     
             if step > 0:

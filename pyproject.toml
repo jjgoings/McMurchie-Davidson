@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77", "cython>=3", "numpy", "scipy"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mmd"
+version = "0.0.1"
+description = "A simple, readable Hartree-Fock code using McMurchie-Davidson integrals"
+readme = "README.md"
+license = "BSD-3-Clause"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "bitstring"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+examples = ["matplotlib", "tqdm"]
+
+[tool.setuptools.packages.find]
+include = ["mmd*"]
+
+[tool.setuptools.package-data]
+mmd = ["basis/*.gbs"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test*.py"]
