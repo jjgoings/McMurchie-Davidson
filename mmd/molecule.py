@@ -281,8 +281,9 @@ class Molecule(SCF,Forces):
            
         # Preparing for SCF
         self.Core       = self.T + self.V
-        self.X          = mat_pow(self.S,-0.5)
-        self.U          = mat_pow(self.S,0.5)
+        # S is real, so these are too, but SciPy can return them as complex on a Mac
+        self.X          = mat_pow(self.S,-0.5).real
+        self.U          = mat_pow(self.S,0.5).real
 
     def two_electron_integrals(self):
         """Routine to setup and compute two-electron integrals"""
