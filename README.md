@@ -40,15 +40,15 @@ python sample-input.py
 which does Hartree-Fock and MP2 on water in an STO-3G basis. You should get
 
 ```
-E(SCF)    =  -74.942079897877 in 9 iterations
+E(SCF)    =  -74.942079898555 in 10 iterations
   Convergence:
-    FPS-SPF  =  9.123061726189403e-11
-    RMS(P)   =  5.00e-10
-    dE(SCF)  =  1.57e-07
-  Dipole X =  -0.00000000
+    FPS-SPF  =  6.010661543009545e-11
+    RMS(P)   =  1.54e-10
+    dE(SCF)  =  7.90e-08
+  Dipole X =  0.00000000
   Dipole Y =  1.53400920
   Dipole Z =  0.00000000
-E(MP2) =  -74.9912295426391
+E(MP2) =  -74.99122954332044
 ```
 
 (The last few digits may differ a little on your computer.)
@@ -92,6 +92,10 @@ you the overlap matrix:
 The density matrix is for one spin, so its trace with the overlap is half the number of
 electrons. `mol.F` and `mol.P` print as complex numbers because the real-time code needs
 them that way, but for an ordinary SCF the imaginary part is zero.
+
+The SCF starts from the core Hamiltonian, which isn't a great guess, so once in a while it
+converges to a solution that isn't the lowest one. For example, N2 at 1.1 Angstrom in
+STO-3G gives -106.770 hartree, but `mol.RHF(DIIS=False)` finds -107.497.
 
 The basis sets are in `mmd/basis`. You can use the usual names, like `cc-pvdz` or
 `6-31g*`.

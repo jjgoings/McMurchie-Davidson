@@ -63,8 +63,10 @@ class SCF(object):
             FPS = np.dot(self.F,np.dot(self.P,self.S))
             SPF = self.adj(FPS)
             error = np.linalg.norm(FPS - SPF)
-            if np.abs(self.P_RMS) < conver or step == (self.maxiter - 1):
-                if step == (self.maxiter - 1):
+            # we're done when the density stops changing AND it commutes with F
+            converged = self.P_RMS < conver and error < 100*conver
+            if converged or step == (self.maxiter - 1):
+                if not converged:
                     print("NOT CONVERGED")
                 else:
                     self.is_converged = True
@@ -122,7 +124,7 @@ class SCF(object):
     
     def computeEnergy(self):
         """Routine to compute the SCF energy"""
-        self.el_energy = np.einsum('pq,qp',self.Core+self.F,self.P).real
+        self.el_energy = np.real_if_close(np.einsum('pq,qp',self.Core+self.F,self.P))
         self.energy    = self.el_energy + self.nuc_energy
     
     def computeDipole(self):
@@ -135,7 +137,7 @@ class SCF(object):
     def check_converged(self):
         """Stops if we don't have a finished SCF to build on"""
         if not self.is_converged:
-            raise RuntimeError("You need a converged SCF first. Run mol.RHF() before this.")
+            raise RuntimeError("You need a converged SCF first. Run mol.RHF() and check that it converged.")
         if self.direct:
             raise RuntimeError("This needs the two electron integrals, and a direct SCF doesn't "
                                "keep them. Run mol.RHF() without direct=True first.")
@@ -177,9 +179,17 @@ class SCF(object):
                 B[i,j] = B[j,i] = \
                     np.real(np.trace(np.dot(self.adj(self.errorSet[i]),
                                                      self.errorSet[j])))
+        # scale the errors so the small ones aren't lost next to the -1's. This doesn't
+        # change the weights.
+        largest = B[:-1,:-1].max()
+        if largest > 0:
+            B[:-1,:-1] /= largest
+
         residual = np.zeros(numFock + 1)
         residual[-1] = -1.0
-        weights = np.linalg.solve(B,residual)
+        # In a small basis the errors aren't all independent, and B is singular. Least
+        # squares still gives good weights, where a linear solve would give nonsense.
+        weights = np.linalg.lstsq(B,residual,rcond=None)[0]
 
         # weights is 1 x numFock + 1, but first numFock values
         # should sum to one if we are doing DIIS correctly
