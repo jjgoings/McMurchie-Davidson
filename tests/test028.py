@@ -1,6 +1,6 @@
 import numpy as np
 from mmd.molecule import Molecule
-from mmd.postscf import PostSCF
+from mmd.addons.ci import CI
 
 def test_fci_two_electrons():
     hydrogen = """
@@ -12,6 +12,6 @@ def test_fci_two_electrons():
     mol.RHF()
 
     # with only two electrons, singles and doubles are all there is
-    PostSCF(mol).CISD()
-    PostSCF(mol).FCI()
+    CI(mol).CISD()
+    CI(mol).FCI()
     assert np.isclose(mol.ecisd,mol.efci,rtol=0,atol=1e-10)

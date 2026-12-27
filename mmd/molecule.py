@@ -4,7 +4,6 @@ from mmd.integrals.onee import S,T,Mu,V,RxDel
 from mmd.integrals.twoe import doERIs, ERI
 from scipy.linalg import fractional_matrix_power as mat_pow
 from mmd.scf import SCF
-from mmd.forces import Forces
 from mmd.integrals.twoe import Basis
 import itertools
 
@@ -20,7 +19,7 @@ class Atom(object):
         self.saved_forces  = np.zeros(3)
         self.velocities  = np.zeros(3)
 
-class Molecule(SCF,Forces):
+class Molecule(SCF):
     """Class for a molecule object, consisting of Atom objects
        Requres that molecular geometry, charge, and multiplicity be given as
        input on creation.
@@ -43,16 +42,6 @@ class Molecule(SCF,Forces):
             if atom.charge not in self.basis_data:
                 raise ValueError(f"The {basis} basis set doesn't include {atom.symbol}.")
         self.formBasis()
-
-    @property
-    def _forces(self):
-        # FIXME: assumes forces have been computed!
-        F = []
-        for atom in range(len(self.atoms)):
-            F.append(self.atoms[atom].forces)
-        return np.concatenate(F).reshape(-1,3)
-
-         
 
     def formBasis(self):
         """Routine to create the basis from the input molecular geometry and

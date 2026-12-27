@@ -1,4 +1,5 @@
 from mmd.molecule import Molecule
+from mmd.addons.forces import forces
 import numpy as np
 import matplotlib.pyplot as plt
 from tqdm import tqdm
@@ -22,7 +23,7 @@ mol.build()
 
 # do the SCF, compute initial forces on the atoms
 mol.RHF()
-mol.forces()
+forces(mol)
 
 # BOMD parameters
 dt = 5     # time step
@@ -46,7 +47,7 @@ for _ in tqdm(range(steps)):
     mol.formBasis()
     mol.build()
     mol.RHF(doPrint=False)
-    mol.forces()
+    forces(mol)
     # update velocities
     for atom in mol.atoms:
         for q in range(3):

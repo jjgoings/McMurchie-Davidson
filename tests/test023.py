@@ -1,6 +1,7 @@
 import numpy as np
 from mmd.molecule import Molecule
 from mmd.postscf import PostSCF
+from mmd.addons.ci import CI
 
 def test_cis_bitstring():
 
@@ -21,7 +22,7 @@ def test_cis_bitstring():
     PostSCF(mol).CIS() 
     osc_strength = mol.cis_oscil 
 
-    PostSCF(mol).CIS(bitstring=True)
+    CI(mol).CIS()
 
     assert np.allclose(osc_strength, mol.cis_oscil)
 
@@ -33,7 +34,7 @@ def test_cis_bitstring():
     PostSCF(mol).CIS() 
     osc_strength = mol.cis_oscil 
 
-    PostSCF(mol).CIS(bitstring=True)
+    CI(mol).CIS()
 
     assert np.allclose(osc_strength, mol.cis_oscil)
 
@@ -45,7 +46,7 @@ def test_cis_bitstring():
     PostSCF(mol).CIS() 
     osc_strength = mol.cis_oscil 
 
-    PostSCF(mol).CIS(bitstring=True)
+    CI(mol).CIS()
 
     assert np.allclose(osc_strength, mol.cis_oscil)
 
@@ -66,7 +67,7 @@ def test_cis_bitstring():
     PostSCF(mol).CIS() 
     osc_strength = mol.cis_oscil 
 
-    PostSCF(mol).CIS(bitstring=True)
+    CI(mol).CIS()
 
     assert np.allclose(osc_strength, mol.cis_oscil)
    
@@ -80,6 +81,6 @@ def test_cis_bitstring():
     PostSCF(mol).CIS() 
     osc_strength = mol.cis_oscil 
 
-    PostSCF(mol).CIS(bitstring=True)
+    CI(mol).CIS()
 
     assert np.allclose(osc_strength, mol.cis_oscil)

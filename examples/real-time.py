@@ -1,7 +1,7 @@
 import numpy as np
 from mmd.molecule import Molecule 
-from mmd.realtime import RealTime
-from mmd.utils.spectrum import genSpectra
+from mmd.addons.realtime import RealTime
+from mmd.addons.spectrum import genSpectra
 
 hydrogen = """
 0 1

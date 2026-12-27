@@ -1,5 +1,5 @@
 import numpy as np
-from mmd.utils.davidson import davidson 
+from mmd.addons.davidson import davidson 
 
 def test_davidson():
 

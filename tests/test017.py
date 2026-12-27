@@ -1,6 +1,6 @@
 import numpy as np
 from mmd.molecule import Molecule
-from mmd.postscf import PostSCF
+from mmd.addons.ci import CI
 
 def test_fci():
 
@@ -18,7 +18,7 @@ def test_fci():
     mol.RHF()
 
     # now do FCI
-    PostSCF(mol).FCI() 
+    CI(mol).FCI() 
     
     # Psi4 reference SCF energy
     assert np.allclose(-74.9420798986,mol.energy.real)

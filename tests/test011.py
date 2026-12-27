@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 from mmd.molecule import Molecule
-from mmd.realtime import RealTime
+from mmd.addons.realtime import RealTime
 
 hydrogen = """
 0 1

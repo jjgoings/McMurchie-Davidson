@@ -1,6 +1,6 @@
 import numpy as np
 from mmd.molecule import Molecule
-from mmd.postscf import PostSCF
+from mmd.addons.ci import CI
 
 def test_spin_adapted_fci():
 
@@ -18,11 +18,11 @@ def test_spin_adapted_fci():
     mol.RHF()
 
     # now do FCI
-    PostSCF(mol).FCI(spin_adapt=False) 
+    CI(mol).FCI(spin_adapt=False) 
     e_fci = mol.efci
 
     #do spin-adapted
-    PostSCF(mol).FCI(spin_adapt=True)
+    CI(mol).FCI(spin_adapt=True)
 
     assert np.isclose(e_fci, mol.efci)
 
@@ -38,10 +38,10 @@ def test_spin_adapted_fci():
     mol.RHF(DIIS=False)
 
     # now do FCI
-    PostSCF(mol).FCI(spin_adapt=False) 
+    CI(mol).FCI(spin_adapt=False) 
     e_fci = mol.efci
 
     #do spin-adapted
-    PostSCF(mol).FCI(spin_adapt=True)
+    CI(mol).FCI(spin_adapt=True)
 
     assert np.isclose(e_fci, mol.efci)

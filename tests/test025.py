@@ -1,6 +1,7 @@
 import pytest
 from mmd.molecule import Molecule
 from mmd.postscf import PostSCF
+from mmd.addons.forces import forces
 
 def test_open_shells_stop():
     # these used to give an energy that was silently wrong
@@ -41,7 +42,7 @@ def test_basis_names():
 def test_scf_comes_first():
     mol = Molecule(geometry='0 1\nHe 0.0 0.0 0.0')
     with pytest.raises(RuntimeError,match='mol.RHF()'):
-        mol.forces()
+        forces(mol)
     with pytest.raises(RuntimeError,match='mol.RHF()'):
         PostSCF(mol)
     mol.RHF(direct=True)

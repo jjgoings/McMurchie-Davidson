@@ -1,6 +1,6 @@
 import numpy as np
 from mmd.molecule import Molecule
-from mmd.postscf import PostSCF
+from mmd.addons.ci import CI
 
 def test_cisd():
 
@@ -18,7 +18,7 @@ def test_cisd():
     mol.RHF()
 
     # now do FCI
-    PostSCF(mol).CISD() 
+    CI(mol).CISD() 
     
     # G16 reference SCF energy
     assert np.allclose(-74.9420799245,mol.energy.real)
@@ -35,7 +35,7 @@ def test_cisd_lih():
     """
     mol = Molecule(geometry=lih,basis='sto-3g')
     mol.RHF()
-    PostSCF(mol).CISD()
+    CI(mol).CISD()
 
     # PySCF reference CISD energy. This used to give an excited state.
     assert np.isclose(-7.882310986,mol.ecisd,rtol=0,atol=1e-8)
