@@ -40,15 +40,15 @@ python sample-input.py
 which does Hartree-Fock and MP2 on water in an STO-3G basis. You should get
 
 ```
-E(SCF)    =  -74.942079897877 in 9 iterations
+E(SCF)    =  -74.942079898555 in 10 iterations
   Convergence:
-    FPS-SPF  =  9.123061726189403e-11
-    RMS(P)   =  5.00e-10
-    dE(SCF)  =  1.57e-07
-  Dipole X =  -0.00000000
+    FPS-SPF  =  6.010661543009545e-11
+    RMS(P)   =  1.54e-10
+    dE(SCF)  =  7.90e-08
+  Dipole X =  0.00000000
   Dipole Y =  1.53400920
   Dipole Z =  0.00000000
-E(MP2) =  -74.9912295426391
+E(MP2) =  -74.99122954332044
 ```
 
 (The last few digits may differ a little on your computer.)
@@ -90,7 +90,12 @@ you the overlap matrix:
 | `mol.mu` | dipole moment, in Debye |
 
 The density matrix is for one spin, so its trace with the overlap is half the number of
-electrons.
+electrons. `mol.F` and `mol.P` print as complex numbers because the real-time code needs
+them that way, but for an ordinary SCF the imaginary part is zero.
+
+The SCF starts from the core Hamiltonian, which isn't a great guess, so once in a while it
+converges to a solution that isn't the lowest one. For example, N2 at 1.1 Angstrom in
+STO-3G gives -106.770 hartree, but `mol.RHF(DIIS=False)` finds -107.497.
 
 The basis sets are in `mmd/basis`. You can use the usual names, like `cc-pvdz` or
 `6-31g*`.
@@ -109,6 +114,15 @@ The basis sets are in `mmd/basis`. You can use the usual names, like `cc-pvdz` o
 Changes to the `.py` files take effect the next time you run. **The files in `cython/`
 are compiled, so after changing one you need to run `pip install -e .` again.** If you
 forget, MMD will stop and remind you.
+
+For example, `self.Core` in `mmd/molecule.py` is the core Hamiltonian, `self.T + self.V`. To
+put the molecule in an electric field along y, change that line to
+
+```python
+self.Core = self.T + self.V + 0.01*self.M[1]
+```
+
+and the SCF will use it.
 
 There is also a plain Python version of the integrals in `mmd/integrals/reference.py`.
 It's the easiest one to read, but it's only used by the tests. Changing it won't change
@@ -147,7 +161,7 @@ pip install -e ".[examples]"
 ```
 
 The `huckel` folder has a separate program for simple Hückel calculations, with its own
-README.
+README. It also needs `pip install networkx matplotlib`.
 
 ## Tests
 

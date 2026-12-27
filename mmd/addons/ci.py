@@ -118,8 +118,8 @@ class CI(PostSCF):
         H = self.build_full_hamiltonian(det_list)
 
         print("Diagonalizing Hamiltonian...")
-        #E,C = scipy.linalg.eigh(H)
-        E,C = davidson(H,3)
+        # (this is quick compared to building H, and it can't miss the ground state)
+        E,C = scipy.linalg.eigh(H)
         self.mol.ecisd = E[0] + self.mol.nuc_energy
         
         print("\nConfiguration Interaction Singles and Doubles")

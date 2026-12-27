@@ -4,6 +4,12 @@ import scipy
 def davidson(A,roots,tol=1e-8):
 
     mat_dim = A.shape[0]
+
+    # a small matrix has no room to build up a subspace, so just diagonalize it
+    if mat_dim < 200:
+        E,C = scipy.linalg.eigh(A)
+        return E[:roots], C[:,:roots]
+
     sub_dim = 4*roots
     V = np.eye(mat_dim,sub_dim) 
 
